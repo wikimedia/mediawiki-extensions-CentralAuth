@@ -181,6 +181,32 @@ class CentralAuthUserUsingDatabaseTest extends MediaWikiIntegrationTestCase {
 		$this->assertContains( 'anotherwiki', $caUser->listAttached() );
 	}
 
+	/** @dataProvider provideAttachmentMethods */
+	public function testQueryAttachedBasicReadsAttachmentMethod( string $method ) {
+		$username = $this->getTestCentralAuthUserWithExistingLocalWikis( null, $method );
+		// Clear the old column to make sure only lu_attachment_method is read
+		$this->getDb()->newUpdateQueryBuilder()
+			->update( 'localuser' )
+			->set( [ 'lu_attached_method' => null ] )
+			->where( [ 'lu_name' => $username ] )
+			->caller( __METHOD__ )
+			->execute();
+
+		$caUser = new CentralAuthUser( $username );
+		$this->assertSame(
+			$method,
+			$caUser->queryAttachedBasic()[WikiMap::getCurrentWikiId()]['attachedMethod']
+		);
+	}
+
+	public static function provideAttachmentMethods(): array {
+		$methods = [];
+		foreach ( CentralAuthUser::ATTACHMENT_METHOD_MAPPING as $method => $_ ) {
+			$methods[$method] = [ $method ];
+		}
+		return $methods;
+	}
+
 	public function testGetEmail() {
 		$user = new CentralAuthUser( __METHOD__ );
 		$this->assertSame( '', $user->getEmail() );
@@ -835,14 +861,16 @@ class CentralAuthUserUsingDatabaseTest extends MediaWikiIntegrationTestCase {
 		$user->save( $this->getDb() );
 	}
 
-	private function getTestCentralAuthUserWithExistingLocalWikis( $targetUsername = null ): string {
+	private function getTestCentralAuthUserWithExistingLocalWikis(
+		$targetUsername = null, string $method = 'primary'
+	): string {
 		if ( !$targetUsername ) {
 			$targetUsername = 'GlobalTestUser' . TestUserRegistry::getNextId();
 		}
 		$targetUser = new CentralAuthTestUser(
 			$targetUsername, 'GUP@ssword',
 			[ 'gu_id' => '123' ],
-			[ [ WikiMap::getCurrentWikiId(), 'primary' ] ]
+			[ [ WikiMap::getCurrentWikiId(), $method ] ]
 		);
 		$targetUser->save( $this->getDb() );
 		return $targetUsername;

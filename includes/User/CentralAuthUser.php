@@ -2911,13 +2911,14 @@ class CentralAuthUser implements IDBAccessObject {
 			->select( [
 				'lu_wiki',
 				'lu_attached_timestamp',
-				'lu_attached_method',
+				'lu_attachment_method',
 			] )
 			->from( 'localuser' )
 			->where( [ 'lu_name' => $this->mName, ] )
 			->caller( __METHOD__ )
 			->fetchResultSet();
 
+		$methodNames = array_flip( self::ATTACHMENT_METHOD_MAPPING );
 		$wikis = [];
 		foreach ( $result as $row ) {
 			/** @var stdClass $row */
@@ -2930,7 +2931,9 @@ class CentralAuthUser implements IDBAccessObject {
 			$wikis[$row->lu_wiki] = [
 				'wiki' => $row->lu_wiki,
 				'attachedTimestamp' => wfTimestampOrNull( TS_MW, $row->lu_attached_timestamp ),
-				'attachedMethod' => $row->lu_attached_method,
+				'attachedMethod' => $row->lu_attachment_method === null
+					? null
+					: $methodNames[(int)$row->lu_attachment_method],
 			];
 		}
 

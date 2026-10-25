@@ -106,7 +106,7 @@ class GlobalUsersPager extends AlphabeticPager {
 				'gu_name',
 				'gu_id' => 'MAX(gu_id)',
 				'gu_locked' => 'MAX(gu_locked)',
-				'lu_attached_method' => 'MAX(lu_attached_method)',
+				'lu_wiki' => 'MAX(lu_wiki)',
 			],
 			'conds' => $conds,
 			'options' => [ 'GROUP BY' => 'gu_name' ],
@@ -125,7 +125,7 @@ class GlobalUsersPager extends AlphabeticPager {
 		if ( $row->gu_locked ) {
 			$info[] = $this->msg( 'centralauth-listusers-locked' )->text();
 		}
-		if ( $row->lu_attached_method ) {
+		if ( $row->lu_wiki !== null ) {
 			$info[] = $this->msg( 'centralauth-listusers-attached', $row->gu_name )->text();
 		} else {
 			array_unshift( $info, $this->msg( 'centralauth-listusers-nolocal' )->text() );
