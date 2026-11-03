@@ -96,7 +96,13 @@ class CentralAuthAntiSpoofManager {
 				if ( $active ) {
 					$list = [];
 					foreach ( $conflicts as $simUser ) {
-						$list[] = "* " . wfMessage( 'antispoof-conflict-item', $simUser )->plain();
+						// Don't disclose hidden usernames, see CentralAuthUIService::processAntiSpoofConflicts()
+						if ( CentralAuthUser::getInstanceByName( $simUser )->isHidden() ) {
+							$item = wfMessage( 'centralauth-rename-conflict-hidden' )->plain();
+						} else {
+							$item = wfMessage( 'antispoof-conflict-item', $simUser )->plain();
+						}
+						$list[] = "* " . $item;
 					}
 					$list = implode( "\n", $list );
 
