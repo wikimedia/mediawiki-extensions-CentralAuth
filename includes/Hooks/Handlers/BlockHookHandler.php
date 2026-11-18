@@ -24,6 +24,7 @@ use MediaWiki\Block\AbstractBlock;
 use MediaWiki\Block\CompositeBlock;
 use MediaWiki\Block\Hook\GetUserBlockHook;
 use MediaWiki\Block\SystemBlock;
+use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\CentralAuth\User\CentralAuthUser;
 use MediaWiki\Hook\OtherBlockLogLinkHook;
 use MediaWiki\Html\Html;
@@ -117,6 +118,16 @@ class BlockHookHandler implements
 		}
 
 		$caUser = CentralAuthUser::getInstanceByName( $user );
+
+		// If the user is hidden or suppressed, only show this to authorities that can see them (T292584)
+		$authority = RequestContext::getMain()->getAuthority();
+		if (
+			( $caUser->isHidden() || $caUser->isSuppressed() )
+			&& !$authority->isAllowed( 'centralauth-suppress' )
+		) {
+			return true;
+		}
+
 		if ( $caUser->isLocked() && in_array( WikiMap::getCurrentWikiId(), $caUser->listAttached() ) ) {
 			$otherBlockLink[] = Html::rawElement(
 				'span',
