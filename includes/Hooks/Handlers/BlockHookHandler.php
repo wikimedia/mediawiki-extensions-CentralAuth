@@ -26,7 +26,9 @@ use MediaWiki\Block\CompositeBlock;
 use MediaWiki\Block\DatabaseBlock;
 use MediaWiki\Block\Hook\GetUserBlockHook;
 use MediaWiki\Block\SystemBlock;
+use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\CentralAuth\User\CentralAuthUser;
+use MediaWiki\Extension\CentralAuth\User\CentralAuthUserHelper;
 use MediaWiki\Hook\BlockIpCompleteHook;
 use MediaWiki\Hook\OtherBlockLogLinkHook;
 use MediaWiki\Hook\UnblockUserCompleteHook;
@@ -53,7 +55,8 @@ class BlockHookHandler implements
 		private BlockTargetFactory $blockTargetFactory,
 		private WANObjectCache $wanCache,
 		private StatsFactory $statsFactory,
-		private UserNameUtils $userNameUtils
+		private UserNameUtils $userNameUtils,
+		private CentralAuthUserHelper $userHelper,
 	) {
 	}
 
@@ -122,7 +125,13 @@ class BlockHookHandler implements
 			return true;
 		}
 
-		$caUser = CentralAuthUser::getInstanceByName( $user );
+		$authority = RequestContext::getMain()->getAuthority();
+		$status = $this->userHelper->getCentralAuthUserByName( $user, $authority );
+		if ( !$status->isGood() ) {
+			return true;
+		}
+		$caUser = $status->getValue();
+
 		if ( $caUser->isLocked() && in_array( WikiMap::getCurrentWikiId(), $caUser->listAttached() ) ) {
 			$otherBlockLink[] = Html::rawElement(
 				'span',
