@@ -566,7 +566,8 @@
 				"BlockTargetFactory",
 				"MainWANObjectCache",
 				"StatsFactory",
-				"UserNameUtils"
+				"UserNameUtils",
+				"CentralAuth.CentralAuthUserHelper"
 			]
 		},
 		"contentsecuritypolicy": {
