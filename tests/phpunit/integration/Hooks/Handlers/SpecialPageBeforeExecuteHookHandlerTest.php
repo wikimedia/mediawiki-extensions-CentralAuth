@@ -7,7 +7,6 @@ use MediaWiki\Extension\CentralAuth\CentralAuthServices;
 use MediaWiki\Extension\CentralAuth\Hooks\Handlers\SpecialPageBeforeExecuteHookHandler;
 use MediaWiki\Extension\CentralAuth\SharedDomainUtils;
 use MediaWiki\Output\OutputPage;
-use MediaWiki\Request\FauxRequest;
 use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\User\User;
 use MediaWikiIntegrationTestCase;
@@ -32,10 +31,6 @@ class SpecialPageBeforeExecuteHookHandlerTest extends MediaWikiIntegrationTestCa
 	) {
 		$requestContext = RequestContext::getMain();
 		$requestContext->setUser( $isLoggedIn ? User::newFromName( 'Foo' ) : new User() );
-		$request = new FauxRequest();
-		// Avoid top-level autologin so we have to mock less things
-		$request->setCookie( SpecialPageBeforeExecuteHookHandler::AUTOLOGIN_TRIED_COOKIE, '1', '' );
-		$requestContext->setRequest( $request );
 
 		$handler = $this->getHandler( [
 			'isSharedDomain' => $isSharedDomain,
@@ -115,9 +110,7 @@ class SpecialPageBeforeExecuteHookHandlerTest extends MediaWikiIntegrationTestCa
 		$sharedDomainUtils->method( 'isSharedDomain' )->willReturn( $config['isSharedDomain'] );
 		$sharedDomainUtils->method( 'isSul3Enabled' )->willReturn( $config['isSul3Enabled'] );
 		return new SpecialPageBeforeExecuteHookHandler(
-			$services->getAuthManager(),
 			CentralAuthServices::getTokenManager( $services ),
-			$services->get( 'CentralAuth.CentralDomainUtils' ),
 			$sharedDomainUtils
 		);
 	}

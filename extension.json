@@ -677,9 +677,7 @@
 		"specialpagebeforeexecute": {
 			"class": "MediaWiki\\Extension\\CentralAuth\\Hooks\\Handlers\\SpecialPageBeforeExecuteHookHandler",
 			"services": [
-				"AuthManager",
 				"CentralAuth.CentralAuthTokenManager",
-				"CentralAuth.CentralDomainUtils",
 				"CentralAuth.SharedDomainUtils"
 			]
 		},

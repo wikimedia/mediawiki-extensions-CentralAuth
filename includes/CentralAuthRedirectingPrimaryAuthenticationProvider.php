@@ -175,7 +175,7 @@ class CentralAuthRedirectingPrimaryAuthenticationProvider
 		$sessionData = $this->manager->getAuthenticationSessionData( 'CentralAuth:sul3-login:pending' );
 		if ( $data === false || $sessionData === false ) {
 			// Central login/signup was succesful but the local login session has expired.
-			// TODO maybe just do a top-level autologin?
+			// TODO maybe just retry the login, which should result in an invisible redirect chain?
 			return AuthenticationResponse::newFail( wfMessage( 'centralauth-error-sul3-expired' ) );
 		}
 		foreach ( [ 'secret', 'username' ] as $key ) {

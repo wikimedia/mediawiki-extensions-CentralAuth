@@ -43,8 +43,8 @@ use Wikimedia\ScopedCallback;
  * - /start, /checkLoggedIn, /createSession, /validateSession, /setCookies: these are successive
  *   steps of autologin/edge login, with each step calling the next one via a redirect.
  *   (/start is somewhat optional.) The 'type' get parameter tells how the chain was triggered
- *   (via a script tag, a visible or invisible img tag, or top-level redirect); the final step
- *   needs to generate a response accordingly.
+ *   (via a script tag, a visible or invisible img tag); the final step needs to generate a
+ *   response accordingly.
  * - /refreshCookies: used right after login to update the central session cookies.
  * - /deleteCookies: used after logout.
  * - /toolslist: a helper used after successful autologin to update the skin's personal toolbar.
@@ -168,15 +168,13 @@ class SpecialCentralAutoLogin extends UnlistedSpecialPage {
 		$params = $request->getValues(
 			// The method by which autologin is initiated: 'script' (as the src of a <script> tag),
 			// 'json' (via AJAX), '1x1' (as the src of an invisible pixel), 'icon' (as the src of
-			// a site logo icon), 'redirect' (top-level redirect). Determines how the final response
-			// is formatted, in some cases might affect the logic in other ways as well.
+			// a site logo icon). Determines how the final response is formatted, in some cases
+			// might affect the logic in other ways as well.
 			'type',
 			// The wiki that started the autologin process. Not necessarily the wiki where the
 			// user is supposed to be logged in, because of edge autologin. Used as a fallback
 			// "central" wiki when no dedicated central wiki is configured.
 			'from',
-			// Token for the final return URL for type=redirect
-			'returnUrlToken',
 			// When 'return' is set, at the end of autologin the user will be redirected based on
 			// returnto/returntoquery (like for normal login). Used for autologin triggered on the
 			// login page.
@@ -520,7 +518,7 @@ class SpecialCentralAutoLogin extends UnlistedSpecialPage {
 
 				// This is a bit inaccurate: it could also be a no-JS autologin. But good enough for our
 				// purposes.
-				$isEdgeLogin = !in_array( $request->getVal( 'type' ), [ 'script', 'redirect' ], true );
+				$isEdgeLogin = !in_array( $request->getVal( 'type' ), [ 'script' ], true );
 
 				// Do not cache this, we need to reset the cookies and memc every time.
 				$this->getOutput()->disableClientCache();
@@ -740,7 +738,7 @@ class SpecialCentralAutoLogin extends UnlistedSpecialPage {
 
 			// Login process
 			default:
-				if ( !in_array( $type, [ 'icon', '1x1', 'redirect', 'script', 'error' ] ) ) {
+				if ( !in_array( $type, [ 'icon', '1x1', 'script' ] ) ) {
 					// The type is included in metric names, so don't allow weird user-controlled values
 					$type = 'unknown';
 				}
@@ -770,7 +768,6 @@ class SpecialCentralAutoLogin extends UnlistedSpecialPage {
 						'successful' => $ok,
 						'status' => $status,
 						// Log this so that we can differentiate between:
-						// - top-level autologin (type=redirect)
 						// - JS subresource autologin (type=script)
 						// - no-JS subresource autologin (type=1x1) (likely rarely successful - check this)
 						'type' => $type,
@@ -783,26 +780,16 @@ class SpecialCentralAutoLogin extends UnlistedSpecialPage {
 	}
 
 	/**
-	 * @param bool $ok
-	 * @param string $status
-	 * @param string $body
-	 * @param string $type
+	 * Handles the response for the last step of the redirect chain.
+	 * @param bool $ok Was the autologin successful?
+	 * @param string $status Status string (e.g. error message), for logging.
+	 * @param string $body The JS/JSON body, when the appropriate type is used.
+	 * @param string $type The value of the 'type' query parameter, or 'json' for /toolslist.
+	 *   Determines the type of output.
 	 */
 	private function doFinalOutput( $ok, $status, $body = '', $type = '' ) {
 		$type = $type ?: $this->getRequest()->getVal( 'type', 'script' );
 		'@phan-var string $type';
-
-		if ( $type === 'redirect' ) {
-			$returnUrlToken = $this->getRequest()->getVal( 'returnUrlToken', '' );
-			$returnUrl = $this->tokenManager->detokenize(
-				$returnUrlToken,
-				'centralautologin-returnurl'
-			);
-			if ( $returnUrl === false ) {
-				$type = 'error';
-				$status = 'invalid returnUrlToken';
-			}
-		}
 
 		$this->logFinished( $ok, $status, $type );
 
@@ -823,46 +810,6 @@ class SpecialCentralAutoLogin extends UnlistedSpecialPage {
 			header( 'Content-Type: application/json; charset=utf-8' );
 			header( "X-CentralAuth-Status: $status" );
 			echo $body;
-		} elseif ( $type === 'redirect' ) {
-			$this->getRequest()->response()->statusHeader( 302 );
-			header( 'Content-Type: text/html; charset=UTF-8' );
-			header( "X-CentralAuth-Status: $status" );
-			// $returnUrl is always a string when $type==='redirect' but Phan can't figure it out
-			'@phan-var string $returnUrl';
-			$returnUrl = wfAppendQuery( $returnUrl, [
-				SpecialPageBeforeExecuteHookHandler::AUTOLOGIN_ERROR_QUERY_PARAM => $status,
-			] );
-			header( "Location: $returnUrl" );
-		} elseif ( $type === 'error' ) {
-			// type=redirect but the redirect URL is invalid. Redirect to the login page and
-			// display the error message there.
-			$wikiId = $this->centralDomainUtils->isCentralDomain( $this->getRequest() )
-				? $this->getRequest()->getRawVal( 'wikiid' )
-				: WikiMap::getCurrentWikiId();
-			if ( !WikiMap::getWiki( $wikiId ?? '' ) ) {
-				// should never happen
-				$this->getRequest()->response()->statusHeader( 400 );
-				header( 'Content-Type: text/html; charset=UTF-8' );
-				header( "X-CentralAuth-Status: $status" );
-				echo Html::element( 'p', [], $status );
-				echo Html::rawElement( 'p', [],
-					Html::element( 'a',
-						[ 'href' => 'javascript:window.history.back()' ],
-						$this->msg( 'centralauth-completelogin-back' )->text()
-					)
-				);
-				return;
-			}
-			$originWikiUrl = $this->centralDomainUtils->getUrl(
-				$wikiId, 'Special:Userlogin', $this->getContext()->getRequest(), [
-					SpecialPageBeforeExecuteHookHandler::AUTOLOGIN_TRIED_QUERY_PARAM => 1,
-					SpecialPageBeforeExecuteHookHandler::AUTOLOGIN_ERROR_QUERY_PARAM => $status
-				]
-			);
-			$this->getRequest()->response()->statusHeader( 302 );
-			header( 'Content-Type: text/html; charset=UTF-8' );
-			header( "X-CentralAuth-Status: $status" );
-			header( "Location: $originWikiUrl" );
 		} else {
 			header( 'Content-Type: text/javascript; charset=utf-8' );
 			// T244682: Don't allow escaping out of the comment

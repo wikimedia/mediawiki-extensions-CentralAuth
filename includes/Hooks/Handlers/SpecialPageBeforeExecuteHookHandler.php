@@ -2,62 +2,36 @@
 
 namespace MediaWiki\Extension\CentralAuth\Hooks\Handlers;
 
-use MediaWiki\Auth\AuthManager;
 use MediaWiki\Extension\CentralAuth\CentralAuthRedirectingPrimaryAuthenticationProvider;
 use MediaWiki\Extension\CentralAuth\CentralAuthTokenManager;
-use MediaWiki\Extension\CentralAuth\CentralDomainUtils;
 use MediaWiki\Extension\CentralAuth\SharedDomainUtils;
-use MediaWiki\Logger\LoggerFactory;
 use MediaWiki\Request\WebRequest;
 use MediaWiki\ResourceLoader\ClientHtml;
 use MediaWiki\SpecialPage\Hook\SpecialPageBeforeExecuteHook;
 use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\Specials\Helpers\LoginHelper;
-use MediaWiki\Title\Title;
 
 /**
- * Triggers a server-side (top-level) central autologin attempt on Special:Userlogin.
+ * Handles some special behavior on Special:UserLogin and Special:CreateAccount:
+ * - redirect from CreateAccount to UserLogin for SUL3 local leg (since SUL3 signup is
+ *   a central signup + a local login)
+ * - copy client preferences cookie after switching from local domain to central domain
  */
 class SpecialPageBeforeExecuteHookHandler implements SpecialPageBeforeExecuteHook {
 
-	/**
-	 * Name of the cookie that represents that top-level auto-login has been attempted.
-	 * It is set before the initiation of autologin, cleared on success (or via expiry),
-	 * and prevents further (or concurrent) attempts.
-	 * See also ext.centralauth.centralautologin.clearcookie.js.
-	 */
-	public const AUTOLOGIN_TRIED_COOKIE = 'CentralAuthAnonTopLevel';
-
-	/**
-	 * Query parameter that marks that we have just returned from a top-level autologin attempt.
-	 * Used to prevent redirect loops. Normally the cookie would do that, but the client might
-	 * not record the cookie for some reason.
-	 */
-	public const AUTOLOGIN_TRIED_QUERY_PARAM = 'centralAuthAutologinTried';
-
-	/** Query parameter used to return error messages from SpecialCentralAutoLogin. */
-	public const AUTOLOGIN_ERROR_QUERY_PARAM = 'centralAuthError';
-
 	public function __construct(
-		private readonly AuthManager $authManager,
 		private readonly CentralAuthTokenManager $tokenManager,
-		private readonly CentralDomainUtils $centralDomainUtils,
 		private readonly SharedDomainUtils $sharedDomainUtils,
 	) {
 	}
 
 	/**
-	 * Triggers top-level central autologin attempt on Special:Userlogin, and handles the
-	 * outcome of such an attempt at the end of the redirect chain.
-	 *
 	 * @inheritDoc
-	 *
 	 * @see SpecialCentralAutoLogin
 	 * @see SharedDomainHookHandler::onSpecialPageBeforeExecute()
 	 */
 	public function onSpecialPageBeforeExecute( $special, $subPage ) {
 		$request = $special->getRequest();
-		$amKey = 'AuthManagerSpecialPage:return:' . $special->getName();
 
 		// default assumption is that we're not doing SUL3
 		$isSul3Enabled = false;
@@ -99,68 +73,7 @@ class SpecialPageBeforeExecuteHookHandler implements SpecialPageBeforeExecuteHoo
 			$this->setClientPreferences( $request );
 		}
 
-		// Only attempt top-level autologin if the user is about to log in, the login isn't
-		// already in progress, it is a normal login, and there is a central login wiki to use.
-		// This check will also pass if the user just finished (successfully or not) the autologin.
-		if ( $special->getName() !== 'Userlogin'
-			|| $request->wasPosted()
-			|| $subPage
-			// Deal with the edge case where AuthManagerSpecialPage::handleReturnBeforeExecute()
-			// redirects from Special:Userlogin/return, and the login session is the only thing
-			// that gives away that we are in the middle of a remote login flow.
-			|| $this->authManager->getAuthenticationSessionData( $amKey )
-			// elevated-security reauthentication of already logged-in user
-			|| $request->getBool( 'force' )
-			|| !$this->centralDomainUtils->centralDomainExists( $request )
-			|| $this->centralDomainUtils->isCentralDomain( $request )
-		) {
-			return true;
-		}
-
-		$isMobile = $this->sharedDomainUtils->shouldUseMobile();
-
-		// Clean up after successful autologin.
-		if ( $special->getUser()->isRegistered()
-			&& $request->getCheck( self::AUTOLOGIN_TRIED_QUERY_PARAM )
-		) {
-			$this->log( 'Top-level autologin succeeded', $special, $isMobile );
-
-			$request->response()->clearCookie( self::AUTOLOGIN_TRIED_COOKIE, [ 'prefix' => '' ] );
-			// If returnto is set, let SpecialUserlogin redirect the user. If it is not set,
-			// we would just show the login page, which would be confusing, so send the user away.
-			if ( $request->getCheck( 'returnto' ) ) {
-				return true;
-			} else {
-				$special->getOutput()->redirect( Title::newMainPage( $special->getContext() )->getLocalURL() );
-				return false;
-			}
-		}
-
-		// Log failed / prevented autologin.
-		if ( $special->getUser()->isAnon()
-			&& $request->getCheck( self::AUTOLOGIN_TRIED_QUERY_PARAM )
-		) {
-			$error = $request->getRawVal( self::AUTOLOGIN_ERROR_QUERY_PARAM ) ?? 'unknown error';
-			$this->log( "Top-level autologin failed: $error", $special, $isMobile );
-		} elseif ( $special->getUser()->isAnon()
-			&& $request->getCookie( self::AUTOLOGIN_TRIED_COOKIE, '' )
-		) {
-			$this->log( 'Top-level autologin prevented by cookie', $special, $isMobile );
-		}
-		// Else: the user is already logged in and manually visiting the login page, e.g.
-		// to log in as another user. Nothing to do.
-
 		return true;
-	}
-
-	private function log( string $message, SpecialPage $special, bool $isMobile ): void {
-		$request = $special->getRequest();
-		LoggerFactory::getInstance( 'CentralAuth' )->debug( $message, [
-			'userAgent' => $request->getHeader( 'User-Agent' ),
-			'isMobile' => $isMobile,
-			'username' => $special->getUser()->isRegistered() ? $special->getUser()->getName() : '',
-			'suggestedLoginUsername' => $request->getSession()->suggestLoginUsername(),
-		] );
 	}
 
 	/**
@@ -170,6 +83,8 @@ class SpecialPageBeforeExecuteHookHandler implements SpecialPageBeforeExecuteHoo
 	 *
 	 * For example when anon users set their theme to dark mode, it
 	 * should be applied to the shared domain and render in dark mode.
+	 *
+	 * @see ClientHtml::CLIENT_PREFS_COOKIE_NAME
 	 */
 	private function setClientPreferences( WebRequest $request ): void {
 		$token = $request->getRawVal( 'centralauthLoginToken' );

@@ -5,8 +5,8 @@
 		return;
 	}
 
-	// If we are on Special:Userlogin and logged out, type=redirect autologin failed.
-	// No point in trying the less reliable type=script version.
+	// If we are on Special:UserLogin and logged out, login on the central domain has failed.
+	// No point in trying autologin.
 	if ( mw.config.get( 'wgCanonicalSpecialPageName' ) === 'Userlogin' ) {
 		return;
 	}
@@ -33,21 +33,8 @@
 	// The referenced URL will redirect a few times (HTTP 302) and then respond
 	// with JavaScript code that completes the login.
 	// The data comes from CentralAuthHooks::getCentralautologinJsData().
-	let url = require( './data.json' ).startURL;
-
+	const url = require( './data.json' ).startURL;
 	if ( url ) {
-		if ( mw.config.get( 'wgCanonicalSpecialPageName' ) === 'Userlogin' ) {
-			url += '&return=1';
-
-			const params = location.search.slice( 1 ).split( '&' );
-			for ( let i = 0, len = params.length; i < len; i++ ) {
-				const paramParts = params[ i ].split( '=' );
-				const param = decodeURIComponent( paramParts[ 0 ] );
-				if ( param === 'returnto' || param === 'returntoquery' ) {
-					url += '&' + params[ i ];
-				}
-			}
-		}
 		mw.loader.load( url );
 	}
 }() );
