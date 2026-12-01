@@ -15,7 +15,6 @@ use MediaWiki\Extension\CentralAuth\User\CentralAuthUser;
 use MediaWiki\Permissions\UltimateAuthority;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\Session\SessionManager;
-use MediaWiki\Tests\MockWikiMapTrait;
 use MediaWiki\Tests\Specials\SpecialPageTestBase;
 use MediaWiki\Tests\Unit\Permissions\MockAuthorityTrait;
 use MediaWiki\Tests\User\TempUser\TempUserTestTrait;
@@ -31,7 +30,6 @@ class SpecialGlobalGroupMembershipTest extends SpecialPageTestBase {
 
 	use TempUserTestTrait;
 	use MockAuthorityTrait;
-	use MockWikiMapTrait;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -388,8 +386,6 @@ class SpecialGlobalGroupMembershipTest extends SpecialPageTestBase {
 			'localgroup' => [ 'group-one' ],
 			'group-two' => [ 'group-one' ],
 		] );
-
-		$this->mockWikiMap();
 
 		[ $caUser, $user ] = $this->getRegisteredTestUser();
 		$username = $user->getName();

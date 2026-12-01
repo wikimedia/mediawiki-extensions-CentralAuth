@@ -1,6 +1,7 @@
 <?php
 
 use MediaWiki\Config\HashConfig;
+use MediaWiki\Config\SiteConfiguration;
 use MediaWiki\Extension\CentralAuth\Config\CAMainConfigNames;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Request\FauxRequest;
@@ -9,7 +10,6 @@ use MediaWiki\Session\SessionId;
 use MediaWiki\Session\SessionInfo;
 use MediaWiki\Session\UserInfo;
 use MediaWiki\Tests\Mocks\Json\PlainJsonJwtCodec;
-use MediaWiki\Tests\MockWikiMapTrait;
 use MediaWiki\Tests\Session\SessionProviderTestTrait;
 use MediaWiki\Tests\Session\TestBagOStuff;
 use MediaWiki\Utils\UrlUtils;
@@ -24,7 +24,6 @@ use Wikimedia\Timestamp\ConvertibleTimestamp;
  */
 class CentralAuthSessionProviderTest extends MediaWikiIntegrationTestCase {
 	use SessionProviderTestTrait;
-	use MockWikiMapTrait;
 
 	/** Value of `$request->response()->getCookie()` when the cookie was deleted. */
 	private const DELETED = '';
@@ -114,9 +113,7 @@ class CentralAuthSessionProviderTest extends MediaWikiIntegrationTestCase {
 		$this->overrideConfigValues( [
 			MainConfigNames::CentralIdLookupProvider => 'CentralAuth',
 		] );
-		$this->mockWikiMap( 'http://local.wiki.org', [
-			[ 'wikiId' => 'issuer', 'server' => 'http://issuer.wiki.org' ],
-		] );
+		$this->setRemoteWikiServers( [ 'issuer' => 'http://issuer.wiki.org' ] );
 		$logger = new TestLogger( true,
 			static fn ( $message, $level ) => ( $level === LogLevel::DEBUG ) ? null : $message
 		);
@@ -197,9 +194,7 @@ class CentralAuthSessionProviderTest extends MediaWikiIntegrationTestCase {
 		$this->overrideConfigValues( [
 			MainConfigNames::CentralIdLookupProvider => 'CentralAuth',
 		] );
-		$this->mockWikiMap( 'http://local.wiki.org', [
-			[ 'wikiId' => 'issuer', 'server' => 'http://issuer.wiki.org' ],
-		] );
+		$this->setRemoteWikiServers( [ 'issuer' => 'http://issuer.wiki.org' ] );
 
 		$services = $this->getServiceContainer();
 		$hookContainer = $this->createHookContainer();
@@ -268,5 +263,15 @@ class CentralAuthSessionProviderTest extends MediaWikiIntegrationTestCase {
 		$urlUtils = $this->createNoOpMock( UrlUtils::class, [ 'getCanonicalServer' ] );
 		$urlUtils->method( 'getCanonicalServer' )->willReturn( $canonicalServer );
 		return $urlUtils;
+	}
+
+	private function setRemoteWikiServers( array $serversByWikiId ): void {
+		$conf = new SiteConfiguration();
+		foreach ( $serversByWikiId as $wikiId => $server ) {
+			$conf->settings['wgServer'][$wikiId] = $server;
+			$conf->settings['wgArticlePath'][$wikiId] = '/wiki/$1';
+		}
+		$conf->suffixes = [ '' ];
+		$this->setMwGlobals( 'wgConf', $conf );
 	}
 }

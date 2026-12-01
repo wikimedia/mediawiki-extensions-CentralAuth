@@ -7,7 +7,6 @@ use MediaWiki\Extension\CentralAuth\CentralAuthAutomaticGlobalGroupManager;
 use MediaWiki\Extension\CentralAuth\CentralAuthServices;
 use MediaWiki\Extension\CentralAuth\Hooks\Handlers\UserGroupsHookHandler;
 use MediaWiki\Extension\CentralAuth\User\CentralAuthUser;
-use MediaWiki\Tests\MockWikiMapTrait;
 use MediaWiki\WikiMap\WikiMap;
 use MediaWikiIntegrationTestCase;
 
@@ -16,7 +15,6 @@ use MediaWikiIntegrationTestCase;
  * @covers \MediaWiki\Extension\CentralAuth\Hooks\Handlers\UserGroupsHookHandler
  */
 class UserGroupsHookHandlerTest extends MediaWikiIntegrationTestCase {
-	use MockWikiMapTrait;
 
 	public function addDBDataOnce() {
 		// Set up defined global groups
@@ -54,8 +52,6 @@ class UserGroupsHookHandlerTest extends MediaWikiIntegrationTestCase {
 			'new-local-group' => [ 'automatic-global-group' ],
 			'existing-global-group' => [ 'automatic-global-group' ],
 		] );
-
-		$this->mockWikiMap();
 
 		$user = $this->getTargetUser();
 		$handler = $this->getHandler();

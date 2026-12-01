@@ -11,7 +11,6 @@ use MediaWiki\Extension\CentralAuth\WikiSet;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Permissions\Authority;
 use MediaWiki\Tests\Api\ApiTestCase;
-use MediaWiki\Tests\MockWikiMapTrait;
 use MediaWiki\Tests\Unit\Permissions\MockAuthorityTrait;
 use MediaWiki\WikiMap\WikiMap;
 use Wikimedia\Rdbms\IDatabase;
@@ -24,7 +23,6 @@ use Wikimedia\Timestamp\TimestampFormat as TS;
  */
 class ApiQueryGlobalUsersTest extends ApiTestCase {
 	use MockAuthorityTrait;
-	use MockWikiMapTrait;
 
 	private const MODULE_NAME = 'globalusers';
 	private const PASSWORD = 'GUP@ssword';
@@ -215,7 +213,6 @@ class ApiQueryGlobalUsersTest extends ApiTestCase {
 			CAMainConfigNames::CentralAuthCentralWiki => $currentWikiId,
 			MainConfigNames::LocalDatabases => [ $currentWikiId, 'someotherwiki' ],
 		] );
-		$this->mockWikiMap();
 	}
 
 	private function doQuery( array $params, ?Authority $performer = null ): array {

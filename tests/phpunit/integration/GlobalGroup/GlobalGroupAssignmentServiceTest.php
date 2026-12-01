@@ -12,7 +12,6 @@ use MediaWiki\Extension\CentralAuth\GlobalGroup\GlobalGroupManager;
 use MediaWiki\Extension\CentralAuth\User\CentralAuthUser;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Request\FauxRequest;
-use MediaWiki\Tests\MockWikiMapTrait;
 use MediaWiki\Tests\Unit\Permissions\MockAuthorityTrait;
 use MediaWiki\Tests\User\TempUser\TempUserTestTrait;
 use MediaWiki\User\RestrictedUserGroupConfigReader;
@@ -28,7 +27,6 @@ use Wikimedia\TestingAccessWrapper;
  */
 class GlobalGroupAssignmentServiceTest extends MediaWikiIntegrationTestCase {
 	use MockAuthorityTrait;
-	use MockWikiMapTrait;
 	use TempUserTestTrait;
 
 	public function setUp(): void {
@@ -275,8 +273,6 @@ class GlobalGroupAssignmentServiceTest extends MediaWikiIntegrationTestCase {
 			'local-group' => [ 'group-one' ],
 			'group-two' => [ 'group-one' ],
 		] );
-
-		$this->mockWikiMap();
 
 		$user = $this->getMutableTestUser( $localGroups );
 		$target = $this->getRegisteredTestUser( $user->getUser() );

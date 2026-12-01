@@ -24,7 +24,6 @@ use MediaWiki\MainConfigNames;
 use MediaWiki\Request\FauxRequest;
 use MediaWiki\Skin\Skin;
 use MediaWiki\Tests\Api\ApiTestCase;
-use MediaWiki\Tests\MockWikiMapTrait;
 use MediaWiki\Title\Title;
 use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Log\LogLevel;
@@ -38,7 +37,6 @@ use Wikimedia\TestingAccessWrapper;
  * @covers \MediaWiki\Extension\CentralAuth\Hooks\Handlers\SharedDomainHookHandler
  */
 class SharedDomainHookHandlerTest extends ApiTestCase {
-	use MockWikiMapTrait;
 
 	public static function provideSharedDomainRestrictions() {
 		return [
@@ -333,7 +331,6 @@ class SharedDomainHookHandlerTest extends ApiTestCase {
 			'primaryauth' => [],
 			'secondaryauth' => [],
 		] );
-		$this->mockWikiMap();
 		$this->setService( 'CentralAuth.SharedDomainUtils', $this->getSharedDomainUtils( [
 			'shared' => $isSul3SharedDomain,
 			'sul3' => $isSul3SharedDomain,
@@ -365,7 +362,6 @@ class SharedDomainHookHandlerTest extends ApiTestCase {
 	): void {
 		$this->overrideConfigValue( CAMainConfigNames::CentralAuthSharedDomainCallback,
 			static fn () => 'https://example.org' );
-		$this->mockWikiMap();
 		$this->setService( 'CentralAuth.SharedDomainUtils', $this->getSharedDomainUtils( [
 			'shared' => $isSul3SharedDomain,
 			'sul3' => $isSul3Enabled,

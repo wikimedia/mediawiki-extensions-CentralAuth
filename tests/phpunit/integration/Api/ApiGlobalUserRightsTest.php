@@ -10,7 +10,6 @@ namespace MediaWiki\Extension\CentralAuth\Tests\Phpunit\Integration\Api;
 use MediaWiki\Extension\CentralAuth\CentralAuthServices;
 use MediaWiki\Extension\CentralAuth\User\CentralAuthUser;
 use MediaWiki\Tests\Api\ApiTestCase;
-use MediaWiki\Tests\MockWikiMapTrait;
 use MediaWiki\Tests\Unit\Permissions\MockAuthorityTrait;
 use MediaWiki\WikiMap\WikiMap;
 
@@ -20,7 +19,6 @@ use MediaWiki\WikiMap\WikiMap;
  */
 class ApiGlobalUserRightsTest extends ApiTestCase {
 	use MockAuthorityTrait;
-	use MockWikiMapTrait;
 
 	private function getAttachedTestUserWithLocalGroup( $group = null ) {
 		$testUser = $this->getMutableTestUser();
@@ -43,8 +41,6 @@ class ApiGlobalUserRightsTest extends ApiTestCase {
 			'localgroup' => [ 'automaticglobalgroup' ],
 			'globalgroup' => [ 'automaticglobalgroup' ],
 		] );
-
-		$this->mockWikiMap();
 
 		$user = $this->getAttachedTestUserWithLocalGroup( $localGroup );
 		$username = $user->getName();
