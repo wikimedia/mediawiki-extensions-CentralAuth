@@ -11,7 +11,8 @@
 			"VASANTH S.N.",
 			"~aanzx",
 			"రహ్మానుద్దీన్",
-			"ಮಲ್ನಾಡಾಚ್ ಕೊಂಕ್ಣೊ"
+			"ಮಲ್ನಾಡಾಚ್ ಕೊಂಕ್ಣೊ",
+			"Srf123"
 		]
 	},
 	"centralauth-admin-blocked-reason": "ಕಾರಣ: $1",
@@ -103,9 +104,11 @@
 	"centralauth-notice-dryrun": "ಪ್ರಾತ್ಯಕ್ಷಿಕಾಕ್ರಮದಲ್ಲಿ ಮಾತ್ರ",
 	"centralauth-prefs-status": "ಜಾಗತಿಕ ಖಾತೆ:",
 	"centralauth-rename-form-reason": "ಕಾರಣ",
+	"centralauth-rename-table-status-done": "ಮುಗಿಯಿತು",
 	"centralauth-ro": "ಎಲ್ಲ ವಿಕಿಗಳ ಖಾತೆ ವಿವರ",
 	"centralauth-years-ago": "$1 {{PLURAL:$1|ವರ್ಷದ|ವರ್ಷಗಳ}} ಹಿಂದೆ",
 	"globalrenamequeue-action-address": "ವಿಳಾಸ",
+	"globalrenamequeue-column-row-actions": "ಕ್ರಿಯೆ",
 	"globalrenamequeue-column-rq-name": "ಬಳಕೆದಾರರ ಹೆಸರು",
 	"globalrenamequeue-form-status-all": "ಎಲ್ಲಾ",
 	"globalrenamequeue-form-username": "ಬಳಕೆದಾರರ ಹೆಸರು:",
