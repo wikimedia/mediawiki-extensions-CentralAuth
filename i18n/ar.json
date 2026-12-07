@@ -306,7 +306,7 @@
 	"centralauth-log-status-locked": "مقفل",
 	"centralauth-log-status-none": "(لا شيء)",
 	"centralauth-log-status-oversighted": "مخفي",
-	"centralauth-login-error-locked": "لا {{GENDER:$1|يمكنك}} تسجيل الدخول لأن {{GENDER:$1|حسابك}} مقفل عالميا.",
+	"centralauth-login-error-locked": "لا {{GENDER:$1|يمكنك}} تسجيل الدخول لأن {{GENDER:$1|حسابك}} مغلق عالميًا.",
 	"centralauth-login-error-usesul3": "تعذر متابعة تسجيل الدخول بسبب خطأ في التكوين. هذا خطأ في البرنامج وتم الإبلاغ عنه. يرجى استخدام الزر {{int:centralauth-non-login-wiki-buttonlabel}} بدلاً من ذلك.",
 	"centralauth-logout-no-others": "تم تسجيل خروجك تلقائياً من المشاريع الأخرى عن طريق {{int:Centralauth-groupname}}.",
 	"centralauth-logout-progress": "يجرى تسجيل خروجك من {{PLURAL:$2|ويكي آخر|ويكيات أخرى}} من {{int:Centralauth-groupname}}:",
