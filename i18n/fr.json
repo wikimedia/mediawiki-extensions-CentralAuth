@@ -206,6 +206,7 @@
 	"centralauth-automatic-global-groups-reason-config": "Groupes globaux mis à jour automatiquement après modification de la configuration.",
 	"centralauth-block-already-locked": "Le compte [[Special:CentralAuth/$1|$1]] est déjà verrouillé globalement.",
 	"centralauth-block-editing-action": "$1 {{PLURAL:$1|action|actions}}",
+	"centralauth-block-editing-createpage-ns": "Création de page dans $1 {{PLURAL:$1|espace de noms|espaces de noms}}",
 	"centralauth-block-editing-page": "$1 {{PLURAL:$1|page|pages}}",
 	"centralauth-block-editing-ns": "$1 {{PLURAL:$1|espace|espaces}} de noms",
 	"centralauth-centralautologin-desc": "Cette page spéciale est utilisée en interne par MediaWiki.\nQuand vous visitez un domaine lié sans être connecté, le système de connexion centralisée utilise cette page pour déterminer si vous êtes connecté au domaine central.\nVous avez demandé cette page sans fournir de donnée d’authentification ; elle ne fait donc rien.",

@@ -29,14 +29,14 @@
 	"centralauth-admin-list-localwiki": "ಪ್ರಾದೇಶಿಕ ವಿಕಿ",
 	"centralauth-admin-no": "ಇಲ್ಲ",
 	"centralauth-admin-reason": "ಕಾರಣ:",
-	"centralauth-admin-reason-other-select": "ಇತರ ಕಾರಣ:",
+	"centralauth-admin-reason-other-select": "ಇತರ ಕಾರಣ",
 	"centralauth-admin-unattached": "ಜೊತೆಗೂಡಿಸಿಲ್ಲ",
 	"centralauth-admin-username": "ಬಳಕೆದಾರರ ಹೆಸರು:",
 	"centralauth-admin-yes": "ಹೌದು",
 	"centralauth-block-editing-page": "$1 {{PLURAL:$1|ಪುಟ|ಪುಟಗಳು}}",
 	"centralauth-block-editing-ns": "$1 {{PLURAL:$1|ನಾಮವರ್ಗ|ನಾಮವರ್ಗಗಳು}}",
 	"centralauth-complete": "ಪ್ರವೇಶ ಏಕೀಕರಣ ಸಫಲವಾಗಿದೆ!",
-	"centralauth-contribs-link": "ಜಾಗತಿಕ ಖಾತೆಗಳು",
+	"centralauth-contribs-link": "ಜಾಗತಿಕ ಖಾತೆ",
 	"centralauth-createlocal-reason": "ಕಾರಣ",
 	"centralauth-createlocal-username": "ಜಾಗತಿಕ ಖಾತೆಯ ಹೆಸರು",
 	"centralauth-days-ago": "$1 {{PLURAL:$1|ದಿನದ|ದಿನಗಳ}} ಹಿಂದೆ",
@@ -112,5 +112,6 @@
 	"globalrenamequeue-column-rq-name": "ಬಳಕೆದಾರರ ಹೆಸರು",
 	"globalrenamequeue-form-status-all": "ಎಲ್ಲಾ",
 	"globalrenamequeue-form-username": "ಬಳಕೆದಾರರ ಹೆಸರು:",
+	"globalrenamequeue-request-cancel-text": "ರದ್ದುಮಾಡಿ",
 	"mergeaccount": "ಪ್ರವೇಶ ಏಕೀಕರಣ ಸ್ಥಿತಿ"
 }
