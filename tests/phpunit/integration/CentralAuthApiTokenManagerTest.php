@@ -57,6 +57,7 @@ class CentralAuthApiTokenManagerTest extends MediaWikiIntegrationTestCase {
 			],
 		];
 		$conf->suffixes = [ 'wiki' ];
+		$conf->wikis = [ 'examplewiki' ];
 		$this->setMwGlobals( 'wgConf', $conf );
 
 		$this->overrideConfigValues( [

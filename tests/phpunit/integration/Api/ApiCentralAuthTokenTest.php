@@ -177,6 +177,7 @@ class ApiCentralAuthTokenTest extends ApiTestCase {
 			'wgArticlePath' => [ 'examplewiki' => '/wiki/$1' ],
 		];
 		$conf->suffixes = [ 'wiki' ];
+		$conf->wikis = [ 'examplewiki' ];
 		$this->setMwGlobals( 'wgConf', $conf );
 
 		$this->overrideConfigValues( [
