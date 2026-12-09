@@ -35,6 +35,7 @@ class CentralDomainUtilsTest extends MediaWikiIntegrationTestCase {
 			],
 		];
 		$conf->suffixes = [ 'wiki', 'wiktionary' ];
+		$conf->wikis = [ 'foowiki', 'loginwiki', 'enwiktionary', 'metawiki' ];
 		$this->setMwGlobals( 'wgConf', $conf );
 		$this->overrideConfigValues( [
 			MainConfigNames::LocalDatabases => [ 'foowiki', 'loginwiki', 'enwiktionary', 'metawiki' ],
