@@ -3,11 +3,11 @@
 namespace MediaWiki\CentralAuth\Tests\Phpunit\Integration\Maintenance;
 
 use CentralAuthTestUser;
-use MediaWiki\CheckUser\Services\AccountCreationDetailsLookup;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\CentralAuth\CentralAuthServices;
 use MediaWiki\Extension\CentralAuth\Maintenance\BackfillLocalAccounts;
 use MediaWiki\Extension\CentralAuth\User\CentralAuthUser;
+use MediaWiki\Extension\CheckUser\Services\AccountCreationDetailsLookup;
 use MediaWiki\Tests\Maintenance\MaintenanceBaseTestCase;
 use MediaWiki\WikiMap\WikiMap;
 use Wikimedia\Rdbms\FakeResultWrapper;
