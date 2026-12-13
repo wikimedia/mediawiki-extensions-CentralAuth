@@ -114,11 +114,13 @@ class LocalPageMoveJob extends Job {
 		} finally {
 			self::$moveInProgress = false;
 		}
-		if ( isset( $status ) && !$status->isOK() ) {
+		// @phan-suppress-next-line PhanPossiblyUndeclaredVariable False positive T447668
+		if ( !$status->isOK() ) {
 			$logger->info( "Page move failed: {oldPage} -> {newPage} ({error})", [
 				'oldPage' => $oldPage->getPrefixedText(),
 				'newPage' => $newPage->getPrefixedText(),
 				'component' => 'GlobalRename',
+				// @phan-suppress-next-line PhanPossiblyUndeclaredVariable False positive T447668
 				'error' => $status->getWikiText( false, false, 'en' ),
 			] );
 		}
