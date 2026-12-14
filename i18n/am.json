@@ -1,11 +1,14 @@
 {
 	"@metadata": {
 		"authors": [
-			"Codex Sinaiticus"
+			"Codex Sinaiticus",
+			"PrinceAzuka134"
 		]
 	},
+	"abusefilter-edit-builder-vars-global-user-editcount": "የተጠቃሚው ዓለም አቀፍ የአርትዖት ብዛት ( $1 )",
 	"centralauth-admin-reason": "ምክንያት:",
 	"centralauth-admin-yes": "አዎ",
+	"centralauth-contribs-locked": "ይህ መለያ በዓለም አቀፍ ደረጃ ተቆልፏል።\nተጨማሪ መረጃ ለማግኘት [[Special:CentralAuth/$1|ዓለም አቀፍ የአካውንት ዝርዝሮች]]ን ይመልከቱ።",
 	"centralauth-editset-name": "ስም:",
 	"centralauth-editset-reason": "ምክንያት:"
 }
