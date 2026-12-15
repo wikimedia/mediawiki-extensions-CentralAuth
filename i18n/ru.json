@@ -60,6 +60,7 @@
 			"Mitte27"
 		]
 	},
+	"abusefilter-edit-builder-vars-global-user-editcount": "Общее число правок участника во всех проектах ($1)",
 	"abusefilter-edit-builder-vars-global-user-groups": "Глобальные группы участника ($1)",
 	"action-centralauth-createlocal": "принудительное создание локальной учётной записи",
 	"action-centralauth-lock": "отключение и включение глобальных учётных записей",
