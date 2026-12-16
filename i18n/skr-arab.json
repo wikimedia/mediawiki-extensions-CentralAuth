@@ -1,9 +1,13 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
+	"abusefilter-edit-builder-vars-global-user-editcount": "ورتکار دی عالمی ترمیم ڳݨتری ($1)",
+	"abusefilter-edit-builder-vars-global-user-groups": "عالمی گروہ جیندے وچ ورتکار ہے ($1)",
+	"abusefilter-edit-builder-vars-global-user-age": "عالمی ورتکار دی عمر ($1)",
 	"centralauth-admin-blocked-reason": "وجہ: $1",
 	"centralauth-admin-blocklog": "پابندی دی لاڳ",
 	"centralauth-admin-delete-title": "کھاتہ مٹاؤ",
@@ -44,6 +48,7 @@
 	"centralauth-foreign-contributions": "$1 {{PLURAL:$1|ترمیم|ترامیم}} تے $2",
 	"centralauth-foreign-link": "ورتݨ والا$1 $2 تے",
 	"centralauth-globalgroupperms-group": "گروپ",
+	"centralauth-globalgroupperms-groups-intro": "ایہ ایں وکی فارم تے ترتیب ݙتے ڳئے سارے عالمی ورتکار گروہاں دی تندیر ہے، انہاں دے متعلقہ ورتکار رسائی حقوق تے وکی سیٹاں سمیت۔ اجازتاں آلے ورتکار گروہ توں سارے حقوق ہٹا کے گروہ مٹا سڳدن۔",
 	"centralauth-globalgroupperms-management": "منیجمنٹ",
 	"centralauth-globalgroupperms-newgroupname": "نواں گروپ ناں:",
 	"centralauth-globalgroupperms-rights": "حقوق",
@@ -87,5 +92,7 @@
 	"globalrenamequeue-request-vanish-user-not-blocked": "کو",
 	"globalrenamequeue-view-approved": "منظور تھی ڳیا",
 	"globalrenamequeue-view-rejected": "مسترد تھیا",
-	"globalrenamerequest-email-label": "ای میل پتہ:"
+	"globalrenamerequest-email-label": "ای میل پتہ:",
+	"log-action-filter-gblrights-groupprms": "عالمی ورتکار گروہ حقوق تبدیلی",
+	"notification-centralauth-global-user-rights-email-subject": "{{GENDER:$3|تہاݙے}} عالمی ورتکار حقوق {{SITENAME}} تے بدل ڳئے ہن"
 }
