@@ -43,7 +43,8 @@
 			"관인생략",
 			"밝은소년",
 			"아라",
-			"콩가루"
+			"콩가루",
+			"Suleiman the Magnificent Television"
 		]
 	},
 	"abusefilter-edit-builder-vars-global-user-editcount": "사용자의 전역 편집 수 ($1)",
@@ -172,6 +173,7 @@
 	"centralauth-automatic-global-groups-reason-config": "구성이 변경되어 전역 그룹이 자동으로 업데이트됩니다.",
 	"centralauth-block-already-locked": "[[Special:CentralAuth/$1|$1]] 계정은(는) 이미 통합 계정이 잠겨 있습니다.",
 	"centralauth-block-editing-action": "$1개 {{PLURAL:$1|작업}}",
+	"centralauth-block-editing-createpage-ns": "{{PLURAL:$1|이름공간}} $1개의 문서 생성",
 	"centralauth-block-editing-page": "{{PLURAL:$1|문서}} $1개",
 	"centralauth-block-editing-ns": "{{PLURAL:$1|이름공간}} $1개",
 	"centralauth-centralautologin-desc": "이 특수 문서는 미디어위키 내부에서 사용되고 있습니다.\n로그인되지 않은 연결된 도메인을 방문할 때, 통합 로그인 시스템은 이 문서가 통합 도메인에 로그인되어 있을 때 결정하는 데 사용합니다.\n인증 정보를 제공하지 않고 이 문서를 방문하였습니다. 따라서 이 문서는 아무 역할도 하지 않습니다.",
