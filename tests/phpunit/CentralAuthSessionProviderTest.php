@@ -272,6 +272,7 @@ class CentralAuthSessionProviderTest extends MediaWikiIntegrationTestCase {
 			$conf->settings['wgArticlePath'][$wikiId] = '/wiki/$1';
 		}
 		$conf->suffixes = [ '' ];
+		$conf->wikis = array_keys( $serversByWikiId );
 		$this->setMwGlobals( 'wgConf', $conf );
 	}
 }
