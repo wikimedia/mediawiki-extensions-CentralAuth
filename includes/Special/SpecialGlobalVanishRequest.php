@@ -8,6 +8,10 @@
 
 namespace MediaWiki\Extension\CentralAuth\Special;
 
+use MediaWiki\Block\DatabaseBlock;
+use MediaWiki\Block\DeferredBlockMaterializer;
+use MediaWiki\Block\MaterializeDeferredBlockJob;
+use MediaWiki\DAO\WikiAwareEntity;
 use MediaWiki\Exception\PermissionsError;
 use MediaWiki\Extension\CentralAuth\Config\CAMainConfigNames;
 use MediaWiki\Extension\CentralAuth\GlobalRename\GlobalRenameDenylist;
@@ -42,6 +46,7 @@ class SpecialGlobalVanishRequest extends FormSpecialPage {
 		private readonly JobQueueGroupFactory $jobQueueGroupFactory,
 		private readonly HttpRequestFactory $httpRequestFactory,
 		private readonly UserIdentityLookup $userIdentityLookup,
+		private readonly DeferredBlockMaterializer $deferredBlockMaterializer,
 	) {
 		parent::__construct( 'GlobalVanishRequest' );
 	}
@@ -176,6 +181,13 @@ class SpecialGlobalVanishRequest extends FormSpecialPage {
 					$blockedWikiIds[] = $wikiId;
 				}
 			}
+			// Do not materialize blocks on GET requests
+			if ( $this->getRequest()->wasPosted() ) {
+				$blockedWikiIds = array_values( array_unique( array_merge(
+					$blockedWikiIds,
+					$this->getWikiIdsWithDeferredBlocks( $causer )
+				) ) );
+			}
 
 			if ( count( $blockedWikiIds ) > 0 ) {
 				$out->setPageTitleMsg( $this->msg( 'globalvanishrequest-blocked-title' ) );
@@ -291,6 +303,39 @@ class SpecialGlobalVanishRequest extends FormSpecialPage {
 			return $causer;
 		}
 		return false;
+	}
+
+	/**
+	 * Materialize the deferred blocks of the user on all attached wikis.
+	 *
+	 * On the local wiki, the blocks materialize immediately. On other wikis, a job
+	 * materializes them.
+	 *
+	 * @return array IDs of the wikis that have deferred blocks. The ID of the local
+	 *   wiki is 0, the same as the key in CentralAuthUser::getBlocks().
+	 */
+	private function getWikiIdsWithDeferredBlocks( CentralAuthUser $causer ): array {
+		$localWikiId = (int)WikiAwareEntity::LOCAL;
+		$wikiIds = [];
+		// In read-only mode, the result contains the blocks that did not materialize
+		if ( $this->deferredBlockMaterializer->materializeMatching(
+			$this->getUser(),
+			static fn ( DatabaseBlock $block ) => true
+		) ) {
+			$wikiIds[] = $localWikiId;
+		}
+
+		foreach ( $causer->getDeferredBlocks() as $wikiId => $blocks ) {
+			if ( $wikiId === $localWikiId || !$blocks ) {
+				continue;
+			}
+			$wikiIds[] = $wikiId;
+			$jobQueueGroup = $this->jobQueueGroupFactory->makeJobQueueGroup( $wikiId );
+			foreach ( $blocks as $block ) {
+				$jobQueueGroup->lazyPush( MaterializeDeferredBlockJob::newSpec( $block ) );
+			}
+		}
+		return $wikiIds;
 	}
 
 	/**

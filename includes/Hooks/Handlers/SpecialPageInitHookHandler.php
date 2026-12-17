@@ -54,6 +54,7 @@ class SpecialPageInitHookHandler implements SpecialPage_initListHook {
 					'JobQueueGroupFactory',
 					'HttpRequestFactory',
 					'UserIdentityLookup',
+					'DeferredBlockMaterializer',
 				]
 			];
 		}

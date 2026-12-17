@@ -12,6 +12,7 @@ use MediaWiki\Extension\CentralAuth\Config\CAMainConfigNames;
 use MediaWiki\Extension\CentralAuth\User\CentralAuthUser;
 use MediaWiki\Logging\LogEntryBase;
 use MediaWiki\MainConfigNames;
+use MediaWiki\Tests\Integration\Block\DeferredBlockTestTrait;
 use MediaWiki\Tests\Unit\Permissions\MockAuthorityTrait;
 use MediaWiki\Tests\User\TempUser\TempUserTestTrait;
 use MediaWiki\User\UserIdentity;
@@ -30,6 +31,7 @@ use Wikimedia\Timestamp\ConvertibleTimestamp;
  */
 class CentralAuthUserUsingDatabaseTest extends MediaWikiIntegrationTestCase {
 
+	use DeferredBlockTestTrait;
 	use MockAuthorityTrait;
 	use TempUserTestTrait;
 
@@ -789,6 +791,36 @@ class CentralAuthUserUsingDatabaseTest extends MediaWikiIntegrationTestCase {
 		$this->assertCount( 1, $blocksFound[ 0 ] );
 		$this->assertInstanceOf( DatabaseBlock::class, $blocksFound[ 0 ][ 0 ] );
 		$this->checkGetBlocksCacheInstrumentationState( 0, 0, 2, 0 );
+	}
+
+	public function testGetDeferredBlocks() {
+		$this->enableDeferredBlocks();
+		$targetUser = $this->getTestUser()->getUser();
+		$caTarget = CentralAuthUser::getPrimaryInstanceByName( $targetUser->getName() );
+		$wikis = [
+			WikiMap::getCurrentWikiId() => [
+				'wiki' => WikiMap::getCurrentWikiId(),
+			],
+		];
+		$performer = $this->getTestUser( [ 'sysop', 'suppress' ] )->getAuthority();
+		$this->placeTestBlock( $targetUser, $performer );
+		$deferredBlock = $this->placeTestDeferredBlock( $targetUser, $performer );
+		// A suppressed deferred block is not returned, the same as a suppressed block
+		$this->placeTestDeferredBlock( $targetUser, $performer, [ 'isHideUser' => true ] );
+
+		$blocksFound = $caTarget->getDeferredBlocks( $wikis );
+		$this->assertSame(
+			[ $deferredBlock->getId() ],
+			array_map(
+				static fn ( DatabaseBlock $block ) => $block->getId(),
+				$blocksFound[ (int)WikiAwareEntity::LOCAL ]
+			)
+		);
+
+		// getBlocks() does not return deferred blocks
+		$blocksFound = $caTarget->getBlocks( $wikis );
+		$this->assertCount( 1, $blocksFound[ (int)WikiAwareEntity::LOCAL ] );
+		$this->assertFalse( $blocksFound[ (int)WikiAwareEntity::LOCAL ][0]->isDeferred() );
 	}
 
 	/**

@@ -13,6 +13,7 @@ use DomainException;
 use Exception;
 use LogicException;
 use MediaWiki\Block\DatabaseBlock;
+use MediaWiki\Block\DatabaseBlockStore;
 use MediaWiki\Context\IContextSource;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\DAO\WikiAwareEntity;
@@ -870,13 +871,14 @@ class CentralAuthUser implements IDBAccessObject {
 	}
 
 	/**
-	 * Actually run the queries for getBlocks()
+	 * Actually run the queries for getBlocks() and getDeferredBlocks()
 	 *
 	 * @param array[] $wikis
+	 * @param bool $deferred Get only deferred blocks, instead of only enforced blocks
 	 * @return array<array<DatabaseBlock>>
 	 * @throws LocalUserNotFoundException
 	 */
-	private function queryForBlocks( $wikis ) {
+	private function queryForBlocks( $wikis, bool $deferred = false ) {
 		$mwServices = MediaWikiServices::getInstance();
 		$blocksByWikiId = [];
 
@@ -912,8 +914,11 @@ class CentralAuthUser implements IDBAccessObject {
 					'bt_user' => $localUserId,
 					// SECURITY: The user might not have permissions to view suppress blocks
 					// on the foreign wiki (T400892).
-					'bl_deleted' => 0,
-				]
+					'bl_deleted' => $deferred ? DatabaseBlockStore::DELETED_DEFERRED : 0,
+				],
+				false,
+				false,
+				$deferred
 			);
 		}
 
@@ -1046,6 +1051,21 @@ class CentralAuthUser implements IDBAccessObject {
 			->set( ( count( $wikis ) ) );
 
 		return $filteredBlocks;
+	}
+
+	/**
+	 * Returns an array of deferred blocks per wiki the user is attached to.
+	 *
+	 * Use this only to enforce deferred blocks when the user attempts an action.
+	 * Do not show the result to users, because deferred blocks are hidden until
+	 * they materialize. The result is not cached.
+	 *
+	 * @param array|null $wikis See getBlocks()
+	 * @return array<array<DatabaseBlock>> Keys are the same as in getBlocks()
+	 * @throws LocalUserNotFoundException
+	 */
+	public function getDeferredBlocks( ?array $wikis = null ): array {
+		return $this->queryForBlocks( $wikis ?: $this->queryAttachedBasic(), true );
 	}
 
 	/**
