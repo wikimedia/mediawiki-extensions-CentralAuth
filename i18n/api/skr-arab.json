@@ -1,0 +1,8 @@
+{
+	"@metadata": {
+		"authors": [
+			"Tauqeerkhansurani"
+		]
+	},
+	"apihelp-globaluserrights-param-expiry": "ختم تھیوݨ دے ٹائم سٹیمپ۔ ایہ نسبتی تھی سڳدن (مثلاً <kbd>5 months</kbd> یا <kbd>2 weeks</kbd>) یا مطلق (مثلاً <kbd>2014-09-18T12:34:56Z</kbd>)۔ جے صرف ہک ٹائم سٹیمپ مقرر کیتا ونڄے تاں ایہ <var>$1add</var> پیرامیٹر کوں ݙتے ڳئے سارے گروہاں واسطے ورتیا ویسے۔ کݙاہیں ختم نہ تھیوݨ آلے ورتکار گروہ واسطے <kbd>infinite</kbd>، <kbd>indefinite</kbd>، <kbd>infinity</kbd>، یا <kbd>never</kbd> ورتو۔"
+}
