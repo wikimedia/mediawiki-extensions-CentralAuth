@@ -267,7 +267,7 @@
 	"centralauth-hours-ago": "$1 {{PLURAL:$1|ساعت|ساعت}} قبل",
 	"centralauth-incomplete": "یکی کردن حساب‌ها کامل نشد!",
 	"centralauth-incomplete-text": "هرگاه ورودتان یکی شود، قادر خواهید بود به هر سایت ویکی‌ از {{int:Centralauth-groupname}} بدون ایجاد یک حساب جدیدی وارد شوید",
-	"centralauth-invalid-wiki": "چنین پایگاه داده‌ای وجود ندارد: $1.",
+	"centralauth-invalid-wiki": "چنین پایگاه‌داده‌ای وجود ندارد: $1.",
 	"centralauth-list-attached": "{{PLURAL:$2|حساب «$1» در هر وبگاه زیر|حساب «$1» در هر یک از وبگاه‌های زیر}} به طور خودکار به حساب مشترک متصل شده است:",
 	"centralauth-list-attached-dryrun": "{{PLURAL:$2|حساب «$1» در هر وبگاه زیر|حساب «$1» در هر یک از وبگاه‌های زیر}} به طور خودکار به حساب مشترک متصل شده است:",
 	"centralauth-list-attached-title": "حساب‌های کاربری متصل",
