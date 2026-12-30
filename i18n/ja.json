@@ -179,6 +179,7 @@
 	"centralauth-automatic-global-groups-reason-config": "設定変更後、グローバルグループが自動的に更新されました。",
 	"centralauth-block-already-locked": "アカウント [[Special:CentralAuth/$1|$1]] は既にグローバルにロックされています。",
 	"centralauth-block-editing-action": "$1 回の{{PLURAL:$1|操作}}",
+	"centralauth-block-editing-createpage-ns": "$1個のページ作成{{PLURAL:$1|名前空間}}",
 	"centralauth-block-editing-page": "$1 {{PLURAL:$1|ページ}}",
 	"centralauth-block-editing-ns": "$1 {{PLURAL:$1|名前空間}}",
 	"centralauth-centralautologin-desc": "この特別ページは、MediaWiki が内部的に使用します。\n未ログインの状態でリンク済みドメインを訪れた際に、あなたがログイン済みかどうかを判定するために、中央管理ログインシステムがこのページを使用します。\nあなたは認証データを何も指定せずにこのページに訪れたため、何もしません。",
