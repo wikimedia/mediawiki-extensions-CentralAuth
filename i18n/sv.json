@@ -536,7 +536,7 @@
 	"log-action-filter-suppress-cadelete": "Radering av globalt konto",
 	"log-action-filter-suppress-setstatus": "Statusändring för globalt konto",
 	"log-description-gblrename": "Denna logg spårar globala namnbyten av användare.",
-	"log-name-gblrename": "Logg för globala namnbyte",
+	"log-name-gblrename": "Logg för globala namnbyten",
 	"logentry-gblrename-merge": "$1 har globalt {{GENDER:$2|slagit ihop}} $4 i $5",
 	"logentry-gblrename-promote": "$1 {{GENDER:$2|bytte namn}} globalt från $4 till $5",
 	"logentry-gblrename-rename": "$1 {{GENDER:$2|bytte}} globalt namn på $4 till $5",
